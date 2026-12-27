@@ -64,6 +64,10 @@ disabled on the **SD card boot** due to the camera waking from internal firmware
 
 To go back to the internal firmware, just turn the camera off, then on again.
 
+## Support this project
+
+If this is useful to you, you can [☕ Buy Me a Coffee](https://buymeacoffee.com/shawn67).
+
 ## Change the edits
 
 You need Python 3, LLVM (`llvm-mc` and `llvm-objcopy`), and
