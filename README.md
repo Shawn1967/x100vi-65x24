@@ -3,7 +3,18 @@
 Adds the XPan 65:24 aspect ratio to the X100VI, with firmware 1.31 started from an SD card. Nothing is
 installed on the camera, and it goes back to its own firmware at the next normal start.
 
-**This is unofficial and has been tested on one camera, which has firmware 1.32 installed. Use it
+65:24 is available in L,M and Small sizes. Framing is available for the rear LCD, EVF and optical view finder. 
+65x24 framing also works with the wide angle adapter and the teleconverter. With the wide angle adapter the 
+OVF will give you top and bottom framelines for 65x24 and the width is roughly the full width of the finder. 
+
+
+The Fuji Xpan with 45mm is roughly 72x30 degree FOV.
+
+X100VI + wide angle adapter in 65x24 is roughly 65x27 degree FOV.
+X100VI no adapter in 65x24 is roughly 54x21 degree FOV.
+X100VI teleconverter in 65x24 is roughly 40x15 degree FOV which exactly matches the XPAN with the 90mm.
+
+**This is unofficial and has been tested on a camera, which has firmware 1.32 installed. Use it
 at your own risk.** Fujifilm is not connected with this project.
 
 No Fujifilm firmware is included. You supply your own X100VI 1.31 update file (`FPUPDATE.DAT`), any
