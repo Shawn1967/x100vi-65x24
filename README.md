@@ -48,10 +48,8 @@ in the camera normally are.
 1. Turn the camera off and put the SD card in.
 2. Press in the front and rear command dials and hold them while you turn the camera on.
 
-The camera opens in 65:24. It won't turn itself off while it runs from the card, so turn it off when you
-finish.
-
-To go back to normal, turn the camera off, then turn it on without holding the dials.
+The camera opens in 65:24 and ignores AUTO POWER OFF while it runs from the card. To go back to the internal
+firmware, just turn the camera off, then on again.
 
 ## Change the edits
 
