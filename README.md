@@ -6,7 +6,7 @@ installed on the camera, and it goes back to its own firmware at the next normal
 **This is unofficial and has been tested on one camera, which has firmware 1.32 installed. Use it
 at your own risk.** Fujifilm is not connected with this project.
 
-No Fujifilm firmware is included. You supply your own X100VI 1.31 update file (`FPUPDATE.DAT`), and
+No Fujifilm firmware is included. You supply your own X100VI 1.31 update file (`FPUPDATE.DAT`), any
 every other version is refused.
 
 [![65:24 on the X100VI: quick menu, image size list, electronic finder and optical finder](docs/video/65x24-demo.gif)](docs/video/65x24-demo.mp4)
@@ -48,8 +48,10 @@ in the camera normally are.
 1. Turn the camera off and put the SD card in.
 2. Press in the front and rear command dials and hold them while you turn the camera on.
 
-The camera opens in 65:24 and ignores AUTO POWER OFF while it runs from the card. To go back to the internal
-firmware, just turn the camera off, then on again.
+The camera opens in 65:24 and ignores AUTO POWER OFF while it runs from the card. Auto Power off is 
+disabled on the **SD card boot** due to the camera waking from internal firmware.
+
+To go back to the internal firmware, just turn the camera off, then on again.
 
 ## Change the edits
 
