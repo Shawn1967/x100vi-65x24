@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>65:24 card maker</title>
+<meta name="claude:search" content="A tool that turns a person's own Fujifilm X100VI 1.31 update file into two SD card files that add the 65:24 panoramic ratio to the camera. The person picks the file, the page checks and converts it in the browser, and they save a zip. White page with a large black panoramic frame as the drop area, then card, start-up and safety instructions. Also: XPan mode maker, firmware card builder.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111);--ink:light-dark(#111,#f2f2f0);--soft:light-dark(#5b5b58,#aeaea9);--line:light-dark(#c4c4bf,#4b4b48);--film:light-dark(#111,#000);--red:light-dark(#c8230f,#ff6a55);--panel:light-dark(#efefec,#1d1d1c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Helvetica Neue",Helvetica,Arial,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.in{max-width:1080px;margin:auto}
+h1{font-size:clamp(32px,5.5vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+h2{font-size:24px;line-height:1.2;margin:0 0 14px}h3{font-size:17px;margin:0 0 4px}
+p{margin:0 0 12px;max-width:66ch}a{color:inherit;text-underline-offset:3px}
+.full{position:relative;aspect-ratio:3/2;max-height:min(640px,72vh);margin:24px auto 0;border:1.5px solid var(--line);display:grid;align-items:center}
+.full>span{position:absolute;right:10px;top:7px;font-size:13px;color:var(--soft)}
+#frame{display:grid;place-content:center;justify-items:center;gap:12px;width:100%;min-height:max(55.4%,210px);padding:16px;background:var(--film);color:#fff;text-align:center;position:relative;outline:0 solid var(--red)}
+#frame.over{outline-width:4px}
+#frame p{margin:0;max-width:52ch}#say{font-size:clamp(18px,2.6vw,24px);line-height:1.25;font-weight:600}#more{font-size:15px;color:#cfcfca}
+button,.btn{font:inherit;font-weight:600;line-height:1.2;min-height:44px;padding:12px 20px;border:0;border-radius:4px;background:#fff;color:#111;cursor:pointer;display:inline-block}
+.plain{background:none;color:inherit;border:1.5px solid currentColor}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}input:focus-visible+label{outline:3px solid var(--red);outline-offset:3px}
+#pick{position:absolute;opacity:0;width:1px;height:1px}
+[hidden]{display:none!important}
+#bar{width:min(420px,70vw);height:6px;background:#444}#bar i{display:block;height:100%;width:0;background:#fff;transition:width .3s}
+.warn{background:var(--red);color:light-dark(#fff,#111)}.warn p:last-child{margin:0}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px 48px}
+ol{margin:0;padding-left:1.3em}li{margin:0 0 10px;padding-left:4px}
+.panel{background:var(--panel)}code{font:15px ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+small{font-size:14px;color:var(--soft)}
+@media(max-width:600px){.full{aspect-ratio:auto;padding:44px 0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band"><div class="in">
+<h1>Add 65:24 to a Fujifilm X100VI</h1>
+<p>Choose Fujifilm’s own 1.31 update file. This page turns it into two files for an SD card, and the camera then offers 65:24 in L, M and S whenever you start it from that card. Your file is never uploaded.</p>
+<div class="full"><span>3:2</span>
+<div id="frame">
+<p id="say" aria-live="polite">Drop <code>FPUPDATE.DAT</code> here</p>
+<div id="bar" hidden><i></i></div>
+<p id="more">X100VI version 1.31, about 109 MB</p>
+<div id="choose"><input id="pick" type="file"><label class="btn" for="pick">Choose file</label></div>
+<button id="save" type="button" hidden>Save the card files</button>
+</div></div>
+</div></header>
+
+<section class="band warn"><div class="in">
+<h2>Try this only if you accept the risk</h2>
+<p>This is an unofficial modification. Fujifilm didn’t make it and may refuse to help with a camera that has used it. It has been tried on one X100VI, which had version 1.32 installed.</p>
+<p>The card files don’t install anything: the camera’s own firmware stays in place and comes back at the next normal start. Never rename these files to <code>FPUPDATE.DAT</code> or use them as an update.</p>
+</div></section>
+
+<section class="band"><div class="in cols">
+<div><h2>Get Fujifilm’s file</h2>
+<p>Download version 1.31 from <a href="https://fujifilm-x.com/en-us/support/download/firmware/cameras/x100vi/">Fujifilm’s X100VI firmware page</a>. Every Fujifilm camera’s update has the same file name, so this page checks the contents and refuses anything that isn’t X100VI 1.31.</p>
+<p>You don’t need to install 1.31 on the camera.</p></div>
+<div><h2>Prepare the card</h2><ol>
+<li>Use an SD card formatted as FAT32. Cards of 32 GB or less formatted in the camera normally are.</li>
+<li>Save the zip above and open it.</li>
+<li>Copy <code>ffboot.bin</code> and <code>marble_init.bin</code> to the top level of the card, outside any folder.</li>
+<li>Don’t put <code>FPUPDATE.DAT</code> on the card.</li></ol></div>
+</div></section>
+
+<section class="band panel"><div class="in cols">
+<div><h2>Start in 65:24</h2><ol>
+<li>Switch the camera off and put the card in.</li>
+<li>Take the battery out and put it back.</li>
+<li>Press in both command dials, front and rear, and hold them.</li>
+<li>Switch on while holding them.</li></ol>
+<p>The camera reports version 1.31 while it runs from the card.</p></div>
+<div><h2>Go back to normal</h2>
+<p>Switch off, then switch on without holding the dials. If the camera stops responding, take the battery out and put it back.</p>
+<p>To remove 65:24 for good, delete the two files from the card.</p></div>
+</div></section>
+
+<section class="band"><div class="in cols">
+<div><h2>What you get</h2>
+<p>JPEGs are 7728 × 2856, 5472 × 2024 or 3888 × 1440. RAW files keep the whole 3:2 picture, and Lightroom opens them cropped to 65:24.</p>
+<p>The LCD, electronic finder and optical finder all show the 65:24 frame, with or without the teleconverter. With the wide adapter, the optical finder shows corner marks and guide lines instead.</p></div>
+<div><h2>Know before you shoot</h2>
+<p>The camera opens in 65:24 and ignores AUTO POWER OFF while it runs from the card. Switch it off yourself when you finish, or it will drain the battery.</p>
+<p>HEIF and focus points near the frame’s edge are untested.</p></div>
+</div></section>
+
+<footer class="band panel"><div class="in">
+<h2>Source code</h2>
+<p>The card start-up code comes from <a href="https://github.com/openfugaku/openfugaku-tools">openfugaku-tools</a>. This page and that code are under the GNU General Public License, version 2, with no warranty.</p>
+<button id="source" class="plain" type="button">Save this page’s source</button>
+<p id="note" role="status"></p>
+<small>Fujifilm and X100VI are trademarks of FUJIFILM Corporation, which is not connected with this page.</small>
+</div></footer>
+
+<script id="src" type="application/json">/*SOURCES*/</script>
+<script id="wasm" type="text/plain">/*WASM*/</script>
+<script id="job" type="text/plain">
+// Runs in a worker: copies the update into the builder's memory and returns the two files.
+onmessage=async({data:{file,wasm}})=>{
+  try{
+    const imports={},module=await WebAssembly.compile(wasm);
+    for(const i of WebAssembly.Module.imports(module))
+      (imports[i.module]??={})[i.name]=i.name==="progress"?n=>postMessage({step:n}):()=>{throw Error("unexpected call: "+i.name)};
+    const x=(await WebAssembly.instantiate(module,imports)).exports,at=x.reserve(file.size)>>>0,part=8<<20;
+    for(let p=0;p<file.size;p+=part)
+      new Uint8Array(x.memory.buffer).set(new Uint8Array(await file.slice(p,p+part).arrayBuffer()),at+p);
+    const made=x.build(at,file.size),get=n=>new Uint8Array(x.memory.buffer,x.part_at(n)>>>0,x.part_size(n)).slice();
+    if(made)postMessage({files:[get(0),get(1)]});
+    else postMessage({fail:new TextDecoder().decode(get(0))});
+  }catch(e){postMessage({fail:String(e&&e.message||e)})}
+};
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),SIZE=109251576,NAMES=["ffboot.bin","marble_init.bin"];
+const STEPS=["Checking it’s X100VI 1.31","Unpacking the firmware","Drawing the 65:24 menus and badges","Building the camera image","Compressing it for the card","Comparing with the reference files"];
+let worker=null,ready=null;
+const saver=window.claude?.use?window.claude.use("downloads").catch(()=>null):null;
+
+const table=Uint32Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^n>>>1:n>>>1;return n});
+const crc=b=>{let c=-1;for(let i=0;i<b.length;i++)c=table[(c^b[i])&255]^c>>>8;return ~c>>>0};
+// A plain zip with nothing compressed.
+function zip(files){
+  const parts=[],list=[];let at=0;
+  const d=new Date(),day=d.getFullYear()-1980<<9|d.getMonth()+1<<5|d.getDate(),time=d.getHours()<<11|d.getMinutes()<<5|d.getSeconds()>>1;
+  const put=(size,fields)=>{const v=new DataView(new ArrayBuffer(size));for(const [o,n,x] of fields)n===4?v.setUint32(o,x,true):v.setUint16(o,x,true);return new Uint8Array(v.buffer)};
+  for(const [name,data] of files){
+    const n=new TextEncoder().encode(name),c=crc(data),s=data.length;
+    parts.push(put(30,[[0,4,0x04034b50],[4,2,20],[10,2,time],[12,2,day],[14,4,c],[18,4,s],[22,4,s],[26,2,n.length]]),n,data);
+    list.push(put(46,[[0,4,0x02014b50],[4,2,20],[6,2,20],[12,2,time],[14,2,day],[16,4,c],[20,4,s],[24,4,s],[28,2,n.length],[42,4,at]]),n);
+    at+=30+n.length+s;
+  }
+  const size=list.reduce((t,p)=>t+p.length,0);
+  return new Blob([...parts,...list,put(22,[[0,4,0x06054b50],[8,2,files.length],[10,2,files.length],[12,4,size],[16,4,at]])],{type:"application/zip"});
+}
+// Returns "" once the file is handed over, or a sentence saying why not.
+async function save(filename,data){
+  if(!saver){
+    const a=document.createElement("a");a.href=URL.createObjectURL(data);a.download=filename;a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),60000);return "";
+  }
+  const d=await saver;
+  if(!d)return "This view can’t save files. Open the page in a browser on a computer, signed in to Claude.";
+  try{await d.save({filename,data});return ""}
+  catch(e){return e.code==="declined"?"The file wasn’t saved. Press the button to try again.":e.code==="rate_limited"?"Another save is still open. Finish it, then try again.":"This view can’t save files. Open the page in a browser on a computer."}
+}
+function show(say,more,{busy=false,done=false}={}){
+  $("say").textContent=say;$("more").textContent=more;$("bar").hidden=!busy;$("choose").hidden=busy||done;$("save").hidden=!done;
+}
+function stop(){worker?.terminate();worker=null}
+const refuse=()=>show("That isn’t the X100VI 1.31 update","Nothing was made. Download version 1.31 for the X100VI from Fujifilm, then choose that file.");
+const step=n=>{$("bar").firstChild.style.width=[4,45,55,62,82,92][n]+"%";show(STEPS[n]+"…","This takes about 10 to 30 seconds. Nothing is uploaded.",{busy:true})};
+function run(file){
+  if(!file||worker)return;
+  ready=null;
+  if(file.size!==SIZE)return refuse();
+  step(0);
+  const wasm=Uint8Array.from(atob($("wasm").textContent.trim()),c=>c.charCodeAt(0));
+  const url=URL.createObjectURL(new Blob([$("job").textContent],{type:"text/javascript"}));
+  worker=new Worker(url);
+  const fail=why=>{stop();why==="wrong-file"?refuse():show("The files couldn’t be made","Nothing was saved. Close other tabs and try again on a computer. Reason: "+why)};
+  worker.onerror=e=>fail(e.message||"the page couldn’t start its builder");
+  worker.onmessage=({data})=>{
+    if(data.step!==undefined)step(data.step);
+    else if(data.fail)fail(data.fail);
+    else{
+      stop();ready=zip(NAMES.map((n,i)=>[n,data.files[i]]));
+      show("Your card files are ready","They match the reference files exactly. The zip is "+Math.round(ready.size/1e6)+" MB.",{done:true});$("save").focus();
+    }
+  };
+  worker.postMessage({file,wasm});
+}
+$("pick").addEventListener("change",()=>{const f=$("pick").files[0];run(f);$("pick").value=""});
+$("save").addEventListener("click",async()=>{const why=await save("x100vi-65x24-card.zip",ready);$("more").textContent=why||"Handed to your browser to save. Open the zip and copy both files to the top level of the card."});
+$("source").addEventListener("click",async()=>{const e=new TextEncoder(),s=JSON.parse($("src").textContent);$("note").textContent=await save("65x24-card-maker-source.zip",zip(Object.entries(s).map(([n,t])=>[n,e.encode(t)])))});
+for(const n of["dragenter","dragover","dragleave","drop"])document.addEventListener(n,e=>{e.preventDefault();$("frame").classList.toggle("over",n==="dragenter"||n==="dragover");if(n==="drop")run(e.dataTransfer.files[0])});
+}
+</script>
+</body>
+</html>

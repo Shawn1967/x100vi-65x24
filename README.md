@@ -1,2 +1,55 @@
-# x100vi-65x24
-Add XPAN 65x24 aspect ratio to Fuji X100VI
+# 65:24 for the Fujifilm X100VI
+
+Adds the XPan 65:24 aspect ratio to the X100VI, with firmware 1.31 started from an SD card. Nothing is
+installed on the camera, and it goes back to its own firmware at the next normal start.
+
+**This is unofficial and has been tested on one camera, which has firmware 1.32 installed. Use it
+at your own risk.** Fujifilm is not connected with this project.
+
+No Fujifilm firmware is included. You supply your own X100VI 1.31 update file (`FPUPDATE.DAT`), and
+every other version is refused.
+
+## What is here
+
+| Path | What it is |
+| --- | --- |
+| `card-maker/` | A web page that turns your 1.31 update file into the two SD card files |
+| `restore-full-3x2-raw.html` | A page that removes the 65:24 crop from a RAW file, so Lightroom shows the full 3:2 frame |
+| `docs/changes.md` | What was changed, where, and what has been tested |
+| `edits/` | The script that worked out the edits. You only need it to change them |
+
+## Make the card
+
+1. Build the page as described in `card-maker/README.md`, and open `65x24-card-maker.html` in a browser.
+2. Choose your 1.31 `FPUPDATE.DAT`, and save the zip it makes.
+3. Copy `ffboot.bin` and `marble_init.bin` to the top level of a FAT32 SD card. Don't put
+   `FPUPDATE.DAT` on the card.
+4. With the camera off and the card in, take the battery out and put it back. Hold in both command
+   dials, front and rear, and switch on.
+
+The camera opens in 65:24 and ignores AUTO POWER OFF while it runs from the card, so switch it off
+yourself when you finish.
+
+## Change the edits
+
+You need Python 3, LLVM (`llvm-mc` and `llvm-objcopy`), and
+[openfugaku-tools](https://github.com/openfugaku/openfugaku-tools) at commit
+`cba84f101c3dd0c348c18b0ba57ab13a479965c6`.
+
+First make the unpacked firmware image. From the tools' folder, this writes it to `plain/ffboot.bin`:
+
+    cargo run --release --bin fujimod-sd-card -- sd-boot-v1-startup x100vi-131 FPUPDATE.DAT plain
+
+Then, from this folder:
+
+    export FFBOOT=/path/to/plain/ffboot.bin OPENFUGAKU_TOOLS=/path/to/openfugaku-tools
+    python3 edits/mk.py edits/out
+
+To use a changed edit, copy its new value to `card-maker/builder/src/words.rs`, and update the
+checksums in `card-maker/builder/src/lib.rs` after you have tested the result. Don't share the
+script's output, because it holds parts of Fujifilm's firmware.
+
+## License
+
+GNU General Public License, version 2 only. The card start-up code is openfugaku-tools, which has
+the same license.

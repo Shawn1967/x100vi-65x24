@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Restore full 3:2 RAW</title>
+<style>
+:root{color-scheme:light dark;--line:light-dark(#c9c9c4,#4a4a47)}
+body{font:16px/1.5 system-ui,sans-serif;max-width:38rem;margin:3rem auto;padding:0 1.25rem;background:light-dark(#fafaf7,#1c1c1a);color:light-dark(#1d1d1b,#ecece8)}
+h1{font-size:1.5rem;margin:0 0 .5rem}
+label{display:block;margin:1.5rem 0;padding:2.5rem 1rem;border:2px dashed var(--line);border-radius:10px;text-align:center;cursor:pointer}
+label.over,label:focus-within{border-color:light-dark(#1d1d1b,#ecece8)}
+input{position:absolute;opacity:0;width:1px;height:1px}
+li{margin:.4rem 0;overflow-wrap:anywhere}
+.bad{color:light-dark(#a3240f,#ff9c87)}
+</style>
+<h1>Restore full 3:2 RAW</h1>
+<p>Makes a copy of a 65:24 X100VI RAW that opens in Lightroom as the full 3:2 frame. Your original file is not changed, and nothing leaves this computer.</p>
+<label id="drop">Drop RAF files here, or click to choose them<input id="pick" type="file" accept=".raf,.RAF" multiple></label>
+<ul id="log" aria-live="polite"></ul>
+<script>
+// Rewrites only the image-area tags in the RAF header. Returns "" when done, or the reason it can't.
+function restore(buffer){
+  const v=new DataView(buffer),size=buffer.byteLength;
+  const text=(at,n)=>String.fromCharCode(...new Uint8Array(buffer,at,n)).replace(/\0.*/s,"");
+  if(size<160||text(0,15)!=="FUJIFILMCCD-RAW")return "this is not a Fujifilm RAW file";
+  if(text(28,32)!=="X100VI")return "this is not from an X100VI";
+  const start=v.getUint32(0x5c),length=v.getUint32(0x60),end=start+length;
+  if(end>size||length<4)return "the file looks damaged";
+  const tags={};let at=start+4;
+  for(let n=v.getUint32(start);n>0;n--){
+    if(at+4>end)return "the file looks damaged";
+    const id=v.getUint16(at),len=v.getUint16(at+2);
+    if(at+4+len>end)return "the file looks damaged";
+    tags[id]={at:at+4,len};at+=4+len;
+  }
+  const pair=id=>tags[id]&&tags[id].len===4?[v.getUint16(tags[id].at),v.getUint16(tags[id].at+2)].join():"";
+  if(pair(0x111)==="5152,7728")return "it already opens as full 3:2";
+  const change={0x110:["1167,12",21,12],0x111:["2856,7728",5152,7728],0x112:["7728,2856",7728,5152],0x113:["2856,7728",5152,7728],0x119:["2856,7728",5152,7728]};
+  for(const id in change)if(pair(id)!==change[id][0]&&!(id==0x119&&pair(id)==="5152,7728"))return "it is not a 65:24 RAW from this camera setup";
+  for(const id in change){v.setUint16(tags[id].at,change[id][1]);v.setUint16(tags[id].at+2,change[id][2]);}
+  return "";
+}
+if(typeof document!=="undefined"){
+  const log=document.getElementById("log"),drop=document.getElementById("drop"),pick=document.getElementById("pick");
+  const say=(t,bad)=>{const li=document.createElement("li");li.textContent=t;if(bad)li.className="bad";log.append(li);};
+  async function run(files){
+    for(const f of files){
+      try{
+        const b=await f.arrayBuffer(),why=restore(b);
+        if(why){say(f.name+": skipped, "+why+".",true);continue;}
+        const a=document.createElement("a"),name=f.name.replace(/\.raf$/i,"")+"-full.RAF";
+        a.href=URL.createObjectURL(new Blob([b],{type:"application/octet-stream"}));a.download=name;a.click();
+        setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+        say(name+" saved to your downloads.");
+        await new Promise(r=>setTimeout(r,600));
+      }catch(e){say(f.name+": could not be read.",true);}
+    }
+  }
+  pick.addEventListener("change",()=>{run([...pick.files]);pick.value="";});
+  for(const e of ["dragover","dragleave","drop"])document.addEventListener(e,x=>{x.preventDefault();drop.classList.toggle("over",e==="dragover");if(e==="drop")run([...x.dataTransfer.files]);});
+}
+</script>
+</html>

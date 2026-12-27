@@ -1,0 +1,14 @@
+# Fuji's firmware and anything built from it must never be committed.
+*.DAT
+*.dat
+*.bin
+*.zip
+edits/out*
+# Photos can carry a serial number.
+*.RAF
+*.JPG
+*.HIF
+# Build output
+target/
+__pycache__/
+card-maker/65x24-card-maker.html

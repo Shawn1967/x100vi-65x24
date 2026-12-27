@@ -1,0 +1,21 @@
+[package]
+name = "x100vi-65x24-card"
+version = "0.1.0"
+edition = "2024"
+license = "GPL-2.0-only"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+fujimod-recovery = { git = "https://github.com/openfugaku/openfugaku-tools", rev = "cba84f101c3dd0c348c18b0ba57ab13a479965c6" }
+fujimod-firmware = { git = "https://github.com/openfugaku/openfugaku-tools", rev = "cba84f101c3dd0c348c18b0ba57ab13a479965c6" }
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+
+[workspace]
