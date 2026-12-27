@@ -28,8 +28,12 @@ The last part has the wide angle adapter on, where lines in the optical finder m
 
 ## Make the card
 
-You need a computer, a FAT32 SD card, and Fujifilm's X100VI update file, version 1.31 (`FPUPDATE.DAT`). An SD
-card of 32 GB or less that was formatted in the camera is normally FAT32.
+You need:
+
+- A computer.
+- Version 1.31 of the X100VI update file, `FPUPDATE.DAT`, from
+  [Fujifilm's firmware page](https://fujifilm-x.com/en-us/support/download/firmware/cameras/x100vi/).
+- An SD card formatted as FAT32. Cards of 32 GB or less that were formatted in the camera normally are.
 
 1. Download `65x24-card-maker.html` from the
    [latest release](https://github.com/Shawn1967/x100vi-65x24/releases/latest).
