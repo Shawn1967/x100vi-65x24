@@ -28,17 +28,27 @@ The last part has the wide angle adapter on, where lines in the optical finder m
 
 ## Make the card
 
-1. Download `65x24-card-maker.html` from the
-   [latest release](https://github.com/Shawn1967/x100vi-65x24/releases/latest), and open it in a browser.
-   Your update file stays on your computer.
-2. Choose your 1.31 `FPUPDATE.DAT`, and save the zip it makes.
-3. Copy `ffboot.bin` and `marble_init.bin` to the top level of a FAT32 SD card. Don't put
-   `FPUPDATE.DAT` on the card.
-4. With the camera off and the card in, take the battery out and put it back. Hold in both command
-   dials, front and rear, and switch on.
+You need a computer, a FAT32 SD card, and Fujifilm's X100VI update file, version 1.31 (`FPUPDATE.DAT`). An SD
+card of 32 GB or less that was formatted in the camera is normally FAT32.
 
-The camera opens in 65:24 and ignores AUTO POWER OFF while it runs from the card, so switch it off
-yourself when you finish.
+1. Download `65x24-card-maker.html` from the
+   [latest release](https://github.com/Shawn1967/x100vi-65x24/releases/latest).
+2. Open the downloaded page in your web browser and choose your `FPUPDATE.DAT` file. The file is not
+   uploaded anywhere.
+3. Click **Save the card files**, then open the zip file that it saves.
+4. Copy `ffboot.bin` and `marble_init.bin` from the zip to the SD card. Put them at the top level, not
+   inside a folder. Don't copy `FPUPDATE.DAT` to the card.
+
+## Start the camera in 65:24
+
+1. Turn the camera off and put the SD card in.
+2. Take the battery out, then put it back in.
+3. Press in the front and rear command dials and hold them while you turn the camera on.
+
+The camera opens in 65:24. It won't turn itself off while it runs from the card, so turn it off when you
+finish.
+
+To go back to normal, turn the camera off, then turn it on without holding the dials.
 
 ## Change the edits
 
