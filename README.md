@@ -28,17 +28,17 @@ The last part has the wide angle adapter on, where lines in the optical finder m
 
 ## Make the card
 
-You need:
+**Before you start, download version 1.31 of the X100VI update file, `FPUPDATE.DAT`, yourself** from
+[Fujifilm's firmware page](https://fujifilm-x.com/en-us/support/download/firmware/cameras/x100vi/). It is not
+included here, and the card maker doesn't work without it. You don't need to install it on the camera.
 
-- A computer.
-- Version 1.31 of the X100VI update file, `FPUPDATE.DAT`, from
-  [Fujifilm's firmware page](https://fujifilm-x.com/en-us/support/download/firmware/cameras/x100vi/).
-- An SD card formatted as FAT32. Cards of 32 GB or less that were formatted in the camera normally are.
+You also need a computer and an SD card formatted as FAT32. Cards of 32 GB or less that were formatted
+in the camera normally are.
 
 1. Download `65x24-card-maker.html` from the
    [latest release](https://github.com/Shawn1967/x100vi-65x24/releases/latest).
-2. Open the downloaded page in your web browser and choose your `FPUPDATE.DAT` file. The file is not
-   uploaded anywhere.
+2. Open the downloaded page in your web browser and choose the `FPUPDATE.DAT` file you downloaded
+   from Fujifilm. The file is not uploaded anywhere.
 3. Click **Save the card files**, then open the zip file that it saves.
 4. Copy `ffboot.bin` and `marble_init.bin` from the zip to the SD card. Put them at the top level, not
    inside a folder. Don't copy `FPUPDATE.DAT` to the card.
