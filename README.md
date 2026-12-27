@@ -46,8 +46,7 @@ You need:
 ## Start the camera in 65:24
 
 1. Turn the camera off and put the SD card in.
-2. Take the battery out, then put it back in.
-3. Press in the front and rear command dials and hold them while you turn the camera on.
+2. Press in the front and rear command dials and hold them while you turn the camera on.
 
 The camera opens in 65:24. It won't turn itself off while it runs from the card, so turn it off when you
 finish.
