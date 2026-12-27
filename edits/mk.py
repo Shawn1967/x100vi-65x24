@@ -4,6 +4,10 @@ Writes OUT.json (every word, old and new), OUT.toml (the same as emulator patche
 These files hold parts of Fuji's firmware, so don't share them."""
 import sys,json,struct
 import stock; D=stock.IMAGE
+# Options: --sleep leaves AUTO POWER OFF working; --performance=normal|economy|boost starts in that PERFORMANCE mode.
+OPT=[a for a in sys.argv[1:] if a.startswith('--')]; sys.argv=[a for a in sys.argv if a not in OPT]
+SLEEP='--sleep' in OPT; PERF=next(({'normal':0,'economy':1,'boost':2}[a[14:]] for a in OPT if a.startswith('--performance=')),None)
+assert len(OPT)==SLEEP+(PERF is not None),OPT
 out=sys.argv[1]; H=[int(x) for x in sys.argv[2:5]] or [2856,2024,1440]
 E={}
 def put(a,new,why,old=None):
@@ -169,8 +173,12 @@ def kb(t): ks.append(0x94000000|((t-(KS+4*len(ks)))//4&0x3ffffff))
 def kadr(r_,t): ks.append(adrp(r_,KS+4*len(ks),t)); ks.append(0x91000000|(t&0xfff)<<10|r_<<5|r_)
 MEMCPY=0x159e6c0; SHM=0x222fcd4+(0x278d768-0x278d198)-8; SHC=0x224fcdc+0xb5; OLDM=SHM+0x10000; OLDC=SHC+0x2000
 STP,LDP,RET=0xa9bf7bfd,0xa8c17bfd,0xd65f03c0
+PF=0x589-0x5d0      # the PERFORMANCE byte, counted from the shape byte in the same settings
+def near(op,rt,rn): return op|(PF&0x1ff)<<12|rn<<5|rt
 def keep(adr,old_,n_):
     ks.append(STP); kb(MEMCPY); kadr(3,adr); kadr(5,old_)
+    if n_==1 and PERF is not None:              # a chosen PERFORMANCE mode is not saved: put back what flash holds
+        ks.append(near(0x38400000,1,5)); ks.append(near(0x38000000,1,3))    # ldurb w1,[x5,#PF]; sturb w1,[x3,#PF]
     ks.append(movw(n_)|4); ks.append(movw(2)|6); L_=len(ks)
     ks.append(0x39400061)                       # ldrb w1,[x3]
     ks.append(0x7100103f)                       # cmp w1,#4
@@ -189,13 +197,15 @@ def keep(adr,old_,n_):
 K1=KS; keep(SHM,OLDM,1); K2=KS+4*len(ks); keep(SHC,OLDC,7)
 # 13. always start in 65:24: after the saved settings are loaded (0x15721c8 is the last copy on every path), set the current shape to 4.
 K3=KS+4*len(ks); CUR=0x26a2e70+(0x278d768-0x278d198)
-ks.append(STP); kb(MEMCPY); kadr(3,CUR); ks.append(movw(4)|1); ks.append(0x39000061); ks.append(LDP); ks.append(RET)
+ks.append(STP); kb(MEMCPY); kadr(3,CUR); ks.append(movw(4)|1); ks.append(0x39000061)
+if PERF is not None: ks.append(movw(PERF)|1); ks.append(near(0x38000000,1,3))   # sturb w1,[x3,#PF]
+ks.append(LDP); ks.append(RET)
 for site,k_ in((0x156f58c,K1),(0x15725ac,K2),(0x15721c8,K3)):
     o_=0x94000000|((MEMCPY-site)//4&0x3ffffff); put(site,0x94000000|((k_-site)//4&0x3ffffff),'keep 65:24 out of saved settings / start in 65:24',o_)
 for i_,w_ in enumerate(ks): put(KS+4*i_,w_,'keep 65:24 out of saved settings / start in 65:24')
 assert len(ks)<=117
 # 14. never sleep: a wake-up starts the internal firmware. The routine that starts the AUTO POWER OFF timer sees OFF (5); the setting stays.
-put(0x2da8448,movw(5),'no auto power off',0x94000000|((0x11f36e8-0x2da8448)//4&0x3ffffff))
+if not SLEEP: put(0x2da8448,movw(5),'no auto power off',0x94000000|((0x11f36e8-0x2da8448)//4&0x3ffffff))
 # 15. in-camera RAW conversion: this step turns the chosen ratio (0 4:3, 1 3:2, 2 16:9, 4 1:1, 5 5:4, 7 65:24) into the shape number and
 #     treats 65:24 as unknown, which gives 3:2. Store 5 as 5 and 7 as 4; the 4:3 case (0) shares the store.
 RC=0x63bb400

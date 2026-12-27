@@ -2,7 +2,7 @@
 
 ## Summary
 
-The card version is Fuji’s X100VI firmware 1.31 with 383 small edits (1,532 bytes) and two added data blocks (39,952 bytes), out of about 110 MB. This page describes version 2h, December 2026.
+The card version is Fuji’s X100VI firmware 1.31 with 383 small edits (1,532 bytes) and two added data blocks (39,952 bytes), out of about 110 MB. This page describes version 2h, December 2026, and the power options added after it.
 
 Fuji’s firmware already knows 65:24 as ratio number 4, but the X100VI does not offer it. Most of the edits fill in tables that Fuji left at zero for that ratio.
 
@@ -26,6 +26,17 @@ Fuji’s firmware already knows 65:24 as ratio number 4, but the X100VI does not
 | RAW conversion | 65:24 can be picked in L, M and S when converting a RAW in the camera | The conversion step now recognizes 65:24. Before, it turned any ratio it did not know into 3:2 |
 
 The saved-settings change exists because original 1.31 cannot take a photo if it starts with 65:24 saved. In the simulator it asked for a 0 x 0 JPEG and wrote no file.
+
+## Power options
+
+The card maker has two options. Its defaults make version 2h exactly.
+
+| Option | What it does | How |
+| --- | --- | --- |
+| Stay awake, on by default | With it off, AUTO POWER OFF works as the camera is set. The camera wakes up in its internal firmware | The one sleep edit is left out |
+| Performance mode, the camera’s own setting by default | Starts in BOOST, NORMAL or ECONOMY every time | The mode is set just after the saved settings load, next to the 65:24 ratio. When settings are saved, the mode already in the camera’s memory is put back, so the internal firmware keeps its own. A mode changed in the menu lasts until the camera is switched off |
+
+A chosen performance mode uses five more words in the same routine as the 65:24 start. Its setting is number 0x5fa, stored at 0x26a33f9 after loading.
 
 ## Exact edits
 
@@ -75,6 +86,9 @@ Version 2h and everything before it has run on the real X100VI. One camera has b
 | No sleep (2g) | Works with a 2 second timer | Works |
 | 65:24 in the camera’s RAW conversion (2g) | Not run | Did not work: the entry was labeled 16:9 and made a 3:2 photo |
 | 65:24 in the camera’s RAW conversion (2h) | Works | Works |
+| Each performance mode shows in the camera’s menu | Works | Not yet |
+| The internal firmware’s performance mode is put back when saving | Works, saving routines run on their own | Not yet |
+| Stay awake turned off | Same as the original code | Not yet |
 
 Not tested on the camera: HEIF, and focus points near the edge of the 65:24 frame. Firmware 1.32 could not be examined, because Fuji has no public file for it.
 

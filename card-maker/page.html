@@ -23,6 +23,10 @@ button,.btn{font:inherit;font-weight:600;line-height:1.2;min-height:44px;padding
 .plain{background:none;color:inherit;border:1.5px solid currentColor}
 :focus-visible{outline:3px solid var(--red);outline-offset:3px}input:focus-visible+label{outline:3px solid var(--red);outline-offset:3px}
 #pick{position:absolute;opacity:0;width:1px;height:1px}
+fieldset{margin:24px 0 0;padding:0;border:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px 48px}legend{padding:0;margin:0 0 12px;font-size:17px;font-weight:700}
+.opt{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}.opt label{flex:1 1 240px}.opt b,.opt small{display:block}.opt small{line-height:1.45;margin-top:2px}
+#awake{width:22px;height:22px;margin:2px 0 0;accent-color:var(--red)}#awake+label{flex-basis:0}
+select{font:inherit;min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:4px;background:var(--bg);color:inherit;max-width:100%}
 [hidden]{display:none!important}
 #bar{width:min(420px,70vw);height:6px;background:#444}#bar i{display:block;height:100%;width:0;background:#fff;transition:width .3s}
 .warn{background:var(--red);color:light-dark(#fff,#111)}.warn p:last-child{margin:0}
@@ -38,7 +42,12 @@ small{font-size:14px;color:var(--soft)}
 <header class="band"><div class="in">
 <h1>Add 65:24 to a Fujifilm X100VI</h1>
 <p><strong>Before you start, download <a href="https://fujifilm-x.com/en-us/support/download/firmware/cameras/x100vi/">Fujifilm’s X100VI update file</a>, version 1.31, yourself.</strong> It is called <code>FPUPDATE.DAT</code> and is not included here.</p>
-<p>Choose that file below. This page turns it into two files for an SD card, and the camera then offers 65:24 in L, M and S whenever you start it from that card. Your file is never uploaded.</p>
+<p>Pick your power options, then choose that file. This page turns it into two files for an SD card, and the camera then offers 65:24 in L, M and S whenever you start it from that card. Your file is never uploaded.</p>
+<fieldset><legend>Power options</legend>
+<div class="opt"><input id="awake" type="checkbox" checked><label for="awake"><b>Stay awake</b><small>Ignores AUTO POWER OFF. With this off, the camera goes to sleep as usual, but it wakes up in its internal firmware, without 65:24.</small></label></div>
+<div class="opt"><label for="mode"><b>Performance mode</b><small>A mode you pick here applies each time you start from the card. The internal firmware keeps its own mode.</small></label>
+<select id="mode"><option value="0">Use the camera’s setting</option><option value="3">Boost</option><option value="1">Normal</option><option value="2">Economy</option></select></div>
+</fieldset>
 <div class="full"><span>3:2</span>
 <div id="frame">
 <p id="say" aria-live="polite">Drop <code>FPUPDATE.DAT</code> here</p>
@@ -82,7 +91,7 @@ small{font-size:14px;color:var(--soft)}
 <p>JPEGs are 7728 × 2856, 5472 × 2024 or 3888 × 1440. RAW files keep the whole 3:2 picture, and Lightroom opens them cropped to 65:24.</p>
 <p>The LCD, electronic finder and optical finder all show the 65:24 frame, with or without the teleconverter. With the wide adapter, the optical finder shows corner marks and guide lines instead.</p></div>
 <div><h2>Know before you shoot</h2>
-<p>The camera opens in 65:24 and ignores AUTO POWER OFF while it runs from the card.</p>
+<p>The camera opens in 65:24. If you left <b>Stay awake</b> on, it ignores AUTO POWER OFF while it runs from the card.</p>
 <p>HEIF and focus points near the frame’s edge are untested.</p></div>
 </div></section>
 
@@ -98,7 +107,7 @@ small{font-size:14px;color:var(--soft)}
 <script id="wasm" type="text/plain">/*WASM*/</script>
 <script id="job" type="text/plain">
 // Runs in a worker: copies the update into the builder's memory and returns the two files.
-onmessage=async({data:{file,wasm}})=>{
+onmessage=async({data:{file,wasm,awake,mode}})=>{
   try{
     const imports={},module=await WebAssembly.compile(wasm);
     for(const i of WebAssembly.Module.imports(module))
@@ -106,7 +115,7 @@ onmessage=async({data:{file,wasm}})=>{
     const x=(await WebAssembly.instantiate(module,imports)).exports,at=x.reserve(file.size)>>>0,part=8<<20;
     for(let p=0;p<file.size;p+=part)
       new Uint8Array(x.memory.buffer).set(new Uint8Array(await file.slice(p,p+part).arrayBuffer()),at+p);
-    const made=x.build(at,file.size),get=n=>new Uint8Array(x.memory.buffer,x.part_at(n)>>>0,x.part_size(n)).slice();
+    const made=x.build(at,file.size,awake,mode),get=n=>new Uint8Array(x.memory.buffer,x.part_at(n)>>>0,x.part_size(n)).slice();
     if(made)postMessage({files:[get(0),get(1)]});
     else postMessage({fail:new TextDecoder().decode(get(0))});
   }catch(e){postMessage({fail:String(e&&e.message||e)})}
@@ -116,7 +125,7 @@ onmessage=async({data:{file,wasm}})=>{
 {
 const $=i=>document.getElementById(i),SIZE=109251576,NAMES=["ffboot.bin","marble_init.bin"];
 const STEPS=["Checking it’s X100VI 1.31","Unpacking the firmware","Drawing the 65:24 menus and badges","Building the camera image","Compressing it for the card","Comparing with the reference files"];
-let worker=null,ready=null;
+let worker=null,ready=null,last=null;
 const saver=window.claude?.use?window.claude.use("downloads").catch(()=>null):null;
 
 const table=Uint32Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^n>>>1:n>>>1;return n});
@@ -150,12 +159,15 @@ function show(say,more,{busy=false,done=false}={}){
   $("say").textContent=say;$("more").textContent=more;$("bar").hidden=!busy;$("choose").hidden=busy||done;$("save").hidden=!done;
 }
 function stop(){worker?.terminate();worker=null}
-const refuse=()=>show("That isn’t the X100VI 1.31 update","Nothing was made. Download version 1.31 for the X100VI from Fujifilm, then choose that file.");
+const refuse=()=>{last=null;show("That isn’t the X100VI 1.31 update","Nothing was made. Download version 1.31 for the X100VI from Fujifilm, then choose that file.")};
+// A sentence saying what the finished card does.
+const does=()=>($("awake").checked?"The camera will stay awake":"The camera will follow its own AUTO POWER OFF time")+(+$("mode").value?" and start in "+$("mode").selectedOptions[0].text+".":" and use its own performance mode.");
 const step=n=>{$("bar").firstChild.style.width=[4,45,55,62,82,92][n]+"%";show(STEPS[n]+"…","This takes about 10 to 30 seconds. Nothing is uploaded.",{busy:true})};
 function run(file){
   if(!file||worker)return;
-  ready=null;
+  ready=null;last=null;
   if(file.size!==SIZE)return refuse();
+  last=file;
   step(0);
   const wasm=Uint8Array.from(atob($("wasm").textContent.trim()),c=>c.charCodeAt(0));
   const url=URL.createObjectURL(new Blob([$("job").textContent],{type:"text/javascript"}));
@@ -167,12 +179,14 @@ function run(file){
     else if(data.fail)fail(data.fail);
     else{
       stop();ready=zip(NAMES.map((n,i)=>[n,data.files[i]]));
-      show("Your card files are ready","They match the reference files exactly. The zip is "+Math.round(ready.size/1e6)+" MB.",{done:true});$("save").focus();
+      show("Your card files are ready",does()+" The files match the reference files exactly. The zip is "+Math.round(ready.size/1e6)+" MB.",{done:true});$("save").focus();
     }
   };
-  worker.postMessage({file,wasm});
+  worker.postMessage({file,wasm,awake:+$("awake").checked,mode:+$("mode").value});
 }
 $("pick").addEventListener("change",()=>{const f=$("pick").files[0];run(f);$("pick").value=""});
+// Another choice needs other files, so build again from the same update.
+for(const n of["awake","mode"])$(n).addEventListener("change",()=>{if(last){const f=last;stop();run(f)}});
 $("save").addEventListener("click",async()=>{const why=await save("x100vi-65x24-card.zip",ready);$("more").textContent=why||"Handed to your browser to save. Open the zip and copy both files to the top level of the card."});
 $("source").addEventListener("click",async()=>{const e=new TextEncoder(),s=JSON.parse($("src").textContent);$("note").textContent=await save("65x24-card-maker-source.zip",zip(Object.entries(s).map(([n,t])=>[n,e.encode(t)])))});
 for(const n of["dragenter","dragover","dragleave","drop"])document.addEventListener(n,e=>{e.preventDefault();$("frame").classList.toggle("over",n==="dragenter"||n==="dragover");if(n==="drop")run(e.dataTransfer.files[0])});

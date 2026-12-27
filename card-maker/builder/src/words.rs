@@ -1,5 +1,5 @@
 // The 383 replaced words: (address, new value). The words they replace are read from the
-// firmware file at build time, so none of the original code is kept here.
+// firmware file at build time, so none of the original code is kept here. This is the default card.
 pub const WORDS: &[(usize, u32)] = &[
     (0x014ae0cc, 0xa9bf7bfd), // 65:24 start, settings, sleep
     (0x014ae0d0, 0x9403c17c), // 65:24 start, settings, sleep
@@ -385,3 +385,68 @@ pub const WORDS: &[(usize, u32)] = &[
     (0x063bb414, 0xb0ffb4e1), // RAW conversion ratio
     (0x063bb418, 0xb90fd420), // RAW conversion ratio
 ];
+
+/// The one word that stops AUTO POWER OFF. Leaving it out keeps the camera's own setting.
+pub const STAY_AWAKE: usize = 0x02da8448;
+
+/// Words that replace or join the ones above when a PERFORMANCE mode is chosen. They set the mode
+/// after the saved settings load, and keep it out of the settings that are saved.
+pub const PERFORMANCE: &[(usize, u32)] = &[
+    (0x014ae0e4, 0x385b90a1),
+    (0x014ae0e8, 0x381b9061),
+    (0x014ae0ec, 0x52800024),
+    (0x014ae0f0, 0x52800046),
+    (0x014ae0f4, 0x39400061),
+    (0x014ae0f8, 0x7100103f),
+    (0x014ae0fc, 0x540000e1),
+    (0x014ae100, 0x394000a2),
+    (0x014ae104, 0x7100105f),
+    (0x014ae108, 0x1a861042),
+    (0x014ae10c, 0x7100185f),
+    (0x014ae110, 0x1a869042),
+    (0x014ae114, 0x39000062),
+    (0x014ae118, 0x91100063),
+    (0x014ae11c, 0x911000a5),
+    (0x014ae120, 0x71000484),
+    (0x014ae124, 0x54fffe81),
+    (0x014ae128, 0xa8c17bfd),
+    (0x014ae12c, 0xd65f03c0),
+    (0x014ae130, 0xa9bf7bfd),
+    (0x014ae134, 0x9403c163),
+    (0x014ae138, 0xb0006d03),
+    (0x014ae13c, 0x91364463),
+    (0x014ae140, 0xf0006d05),
+    (0x014ae144, 0x913644a5),
+    (0x014ae148, 0x528000e4),
+    (0x014ae14c, 0x52800046),
+    (0x014ae150, 0x39400061),
+    (0x014ae154, 0x7100103f),
+    (0x014ae158, 0x540000e1),
+    (0x014ae15c, 0x394000a2),
+    (0x014ae160, 0x7100105f),
+    (0x014ae164, 0x1a861042),
+    (0x014ae168, 0x7100185f),
+    (0x014ae16c, 0x1a869042),
+    (0x014ae170, 0x39000062),
+    (0x014ae174, 0x91100063),
+    (0x014ae178, 0x911000a5),
+    (0x014ae17c, 0x71000484),
+    (0x014ae180, 0x54fffe81),
+    (0x014ae184, 0xa8c17bfd),
+    (0x014ae188, 0xd65f03c0),
+    (0x014ae18c, 0xa9bf7bfd),
+    (0x014ae190, 0x9403c14c),
+    (0x014ae194, 0xb0008fa3),
+    (0x014ae198, 0x91110063),
+    (0x014ae19c, 0x52800081),
+    (0x014ae1a0, 0x39000061),
+    (0x014ae1a4, 0x52800001),
+    (0x014ae1a8, 0x381b9061),
+    (0x014ae1ac, 0xa8c17bfd),
+    (0x014ae1b0, 0xd65f03c0),
+    (0x015721c8, 0x97fceff1),
+    (0x015725ac, 0x97fceee1),
+];
+
+/// The word above that holds the mode: 0 NORMAL, 1 ECONOMY, 2 BOOST, in bits 5 and up.
+pub const PERFORMANCE_MODE: usize = 0x014ae1a4;
