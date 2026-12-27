@@ -28,8 +28,9 @@ The last part has the wide angle adapter on, where lines in the optical finder m
 
 ## Make the card
 
-1. Open `card-maker/65x24-card-maker.html` here on GitHub, click the **Download raw file** button, and
-   open the downloaded file in a browser. Your update file stays on your computer.
+1. Download `65x24-card-maker.html` from the
+   [latest release](https://github.com/Shawn1967/x100vi-65x24/releases/latest), and open it in a browser.
+   Your update file stays on your computer.
 2. Choose your 1.31 `FPUPDATE.DAT`, and save the zip it makes.
 3. Copy `ffboot.bin` and `marble_init.bin` to the top level of a FAT32 SD card. Don't put
    `FPUPDATE.DAT` on the card.
