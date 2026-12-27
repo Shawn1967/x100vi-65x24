@@ -13,14 +13,16 @@ every other version is refused.
 
 | Path | What it is |
 | --- | --- |
-| `card-maker/` | A web page that turns your 1.31 update file into the two SD card files |
+| `card-maker/65x24-card-maker.html` | The web page that turns your 1.31 update file into the two SD card files |
+| `card-maker/` (the rest) | The page's source, and how to rebuild it |
 | `restore-full-3x2-raw.html` | A page that removes the 65:24 crop from a RAW file, so Lightroom shows the full 3:2 frame |
 | `docs/changes.md` | What was changed, where, and what has been tested |
 | `edits/` | The script that worked out the edits. You only need it to change them |
 
 ## Make the card
 
-1. Build the page as described in `card-maker/README.md`, and open `65x24-card-maker.html` in a browser.
+1. Open `card-maker/65x24-card-maker.html` here on GitHub, click the **Download raw file** button, and
+   open the downloaded file in a browser. Your update file stays on your computer.
 2. Choose your 1.31 `FPUPDATE.DAT`, and save the zip it makes.
 3. Copy `ffboot.bin` and `marble_init.bin` to the top level of a FAT32 SD card. Don't put
    `FPUPDATE.DAT` on the card.
@@ -46,7 +48,8 @@ Then, from this folder:
     python3 edits/mk.py edits/out
 
 To use a changed edit, copy its new value to `card-maker/builder/src/words.rs`, and update the
-checksums in `card-maker/builder/src/lib.rs` after you have tested the result. Don't share the
+checksums in `card-maker/builder/src/lib.rs` after you have tested the result. Then rebuild the page as
+`card-maker/README.md` describes. Don't share the
 script's output, because it holds parts of Fujifilm's firmware.
 
 ## License

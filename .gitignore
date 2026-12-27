@@ -11,4 +11,3 @@ edits/out*
 # Build output
 target/
 __pycache__/
-card-maker/65x24-card-maker.html
