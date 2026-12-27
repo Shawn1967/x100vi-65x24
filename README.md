@@ -9,6 +9,12 @@ at your own risk.** Fujifilm is not connected with this project.
 No Fujifilm firmware is included. You supply your own X100VI 1.31 update file (`FPUPDATE.DAT`), and
 every other version is refused.
 
+[![65:24 on the X100VI: quick menu, image size list, electronic finder and optical finder](docs/video/65x24-demo.gif)](docs/video/65x24-demo.mp4)
+
+The preview above shows short parts of the [full video](docs/video/65x24-demo.mp4) (45 seconds, no sound).
+The last part has the wide angle adapter on, where lines in the optical finder mark the top and bottom of the
+65:24 frame.
+
 ## What is here
 
 | Path | What it is |
@@ -17,6 +23,7 @@ every other version is refused.
 | `card-maker/` (the rest) | The page's source, and how to rebuild it |
 | `restore-full-3x2-raw.html` | A page that removes the 65:24 crop from a RAW file, so Lightroom shows the full 3:2 frame |
 | `docs/changes.md` | What was changed, where, and what has been tested |
+| `docs/video/` | The video of 65:24 on the camera, and its short preview |
 | `edits/` | The script that worked out the edits. You only need it to change them |
 
 ## Make the card
