@@ -48,8 +48,7 @@ in the camera normally are.
 
 1. Download `65x24-card-maker.html` from the
    [latest release](https://github.com/Shawn1967/x100vi-65x24/releases/latest).
-2. Open the downloaded page in **Google Chrome** on a computer. Safari can't make the files and stops with the
-   error "The I/O read operation failed".
+2. Open the downloaded page in Chrome or Safari on a computer.
 3. Pick your power options. The default ones are fine if you aren't sure.
    - **Stay awake** ignores AUTO POWER OFF.
    - **Performance mode** can start the camera in Boost, Normal or Economy, whatever the internal firmware
