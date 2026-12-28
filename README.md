@@ -48,14 +48,15 @@ in the camera normally are.
 
 1. Download `65x24-card-maker.html` from the
    [latest release](https://github.com/Shawn1967/x100vi-65x24/releases/latest).
-2. Open the downloaded page in your web browser and pick your power options. The default ones are fine if
-   you aren't sure.
+2. Open the downloaded page in **Google Chrome** on a computer. Safari can't make the files and stops with the
+   error "The I/O read operation failed".
+3. Pick your power options. The default ones are fine if you aren't sure.
    - **Stay awake** ignores AUTO POWER OFF.
    - **Performance mode** can start the camera in Boost, Normal or Economy, whatever the internal firmware
      is set to.
-3. Choose the `FPUPDATE.DAT` file you downloaded from Fujifilm. The file is not uploaded anywhere.
-4. Click **Save the card files**, then open the zip file that it saves.
-5. Copy `ffboot.bin` and `marble_init.bin` from the zip to the SD card. Put them at the top level, not
+4. Choose the `FPUPDATE.DAT` file you downloaded from Fujifilm. The file is not uploaded anywhere.
+5. Click **Save the card files**, then open the zip file that it saves.
+6. Copy `ffboot.bin` and `marble_init.bin` from the zip to the SD card. Put them at the top level, not
    inside a folder. Don't copy `FPUPDATE.DAT` to the card.
 
 ## Start the camera in 65:24
