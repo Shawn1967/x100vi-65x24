@@ -86,9 +86,9 @@ Version 2h and everything before it has run on the real X100VI. One camera has b
 | No sleep (2g) | Works with a 2 second timer | Works |
 | 65:24 in the camera’s RAW conversion (2g) | Not run | Did not work: the entry was labeled 16:9 and made a 3:2 photo |
 | 65:24 in the camera’s RAW conversion (2h) | Works | Works |
-| Each performance mode shows in the camera’s menu | Works | Not yet |
-| The internal firmware’s performance mode is put back when saving | Works, saving routines run on their own | Not yet |
-| Stay awake turned off | Same as the original code | Not yet |
+| Card starts in the chosen performance mode | Works for all three | Works, tried with ECONOMY |
+| The internal firmware’s performance mode is put back when saving | Works, saving routines run on their own | Works, BOOST came back |
+| Stay awake turned off | Same as the original code | Not reported yet |
 
 Not tested on the camera: HEIF, and focus points near the edge of the 65:24 frame. Firmware 1.32 could not be examined, because Fuji has no public file for it.
 
@@ -109,6 +109,7 @@ The card needs two files: `ffboot.bin`, the edited firmware image, and `marble_i
 | 2f | 65:24 is saved as 16:9 |
 | 2g | Opens in 65:24, does not sleep, and leaves the internal firmware’s ratio alone |
 | 2h | 65:24 works in the camera’s RAW conversion |
+| 2i | The card maker’s power options. With the default options, the card files are the same as 2h |
 
 `edits/mk.py` works out the edits from an unpacked copy of Fuji’s 1.31 update file. The card tool from [openfugaku-tools](https://github.com/openfugaku/openfugaku-tools) then makes the two card files.
 

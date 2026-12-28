@@ -48,10 +48,14 @@ in the camera normally are.
 
 1. Download `65x24-card-maker.html` from the
    [latest release](https://github.com/Shawn1967/x100vi-65x24/releases/latest).
-2. Open the downloaded page in your web browser and choose the `FPUPDATE.DAT` file you downloaded
-   from Fujifilm. The file is not uploaded anywhere.
-3. Click **Save the card files**, then open the zip file that it saves.
-4. Copy `ffboot.bin` and `marble_init.bin` from the zip to the SD card. Put them at the top level, not
+2. Open the downloaded page in your web browser and pick your power options. The default ones are fine if
+   you aren't sure.
+   - **Stay awake** ignores AUTO POWER OFF.
+   - **Performance mode** can start the camera in Boost, Normal or Economy, whatever the internal firmware
+     is set to.
+3. Choose the `FPUPDATE.DAT` file you downloaded from Fujifilm. The file is not uploaded anywhere.
+4. Click **Save the card files**, then open the zip file that it saves.
+5. Copy `ffboot.bin` and `marble_init.bin` from the zip to the SD card. Put them at the top level, not
    inside a folder. Don't copy `FPUPDATE.DAT` to the card.
 
 ## Start the camera in 65:24
@@ -59,7 +63,7 @@ in the camera normally are.
 1. Turn the camera off and put the SD card in.
 2. Press in the front and rear command dials and hold them while you turn the camera on.
 
-The camera opens in 65:24 and ignores AUTO POWER OFF while it runs from the card. Auto Power off is 
+The camera opens in 65:24. With **Stay awake** on, it ignores AUTO POWER OFF while it runs from the card. Auto Power off is 
 disabled on the **SD card boot** due to the camera waking from internal firmware.
 
 To go back to the internal firmware, just turn the camera off, then on again.
