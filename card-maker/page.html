@@ -106,16 +106,15 @@ small{font-size:14px;color:var(--soft)}
 <script id="src" type="application/json">/*SOURCES*/</script>
 <script id="wasm" type="text/plain">/*WASM*/</script>
 <script id="job" type="text/plain">
-// Runs in a worker: copies the update into the builder's memory and returns the two files.
-onmessage=async({data:{file,wasm,awake,mode}})=>{
+// Runs in a worker: copies the update's bytes into the builder's memory and returns the two files.
+onmessage=async({data:{bytes,wasm,awake,mode}})=>{
   try{
     const imports={},module=await WebAssembly.compile(wasm);
     for(const i of WebAssembly.Module.imports(module))
       (imports[i.module]??={})[i.name]=i.name==="progress"?n=>postMessage({step:n}):()=>{throw Error("unexpected call: "+i.name)};
-    const x=(await WebAssembly.instantiate(module,imports)).exports,at=x.reserve(file.size)>>>0,part=8<<20;
-    for(let p=0;p<file.size;p+=part)
-      new Uint8Array(x.memory.buffer).set(new Uint8Array(await file.slice(p,p+part).arrayBuffer()),at+p);
-    const made=x.build(at,file.size,awake,mode),get=n=>new Uint8Array(x.memory.buffer,x.part_at(n)>>>0,x.part_size(n)).slice();
+    const x=(await WebAssembly.instantiate(module,imports)).exports,at=x.reserve(bytes.byteLength)>>>0;
+    new Uint8Array(x.memory.buffer).set(new Uint8Array(bytes),at);
+    const made=x.build(at,bytes.byteLength,awake,mode),get=n=>new Uint8Array(x.memory.buffer,x.part_at(n)>>>0,x.part_size(n)).slice();
     if(made)postMessage({files:[get(0),get(1)]});
     else postMessage({fail:new TextDecoder().decode(get(0))});
   }catch(e){postMessage({fail:String(e&&e.message||e)})}
@@ -125,7 +124,7 @@ onmessage=async({data:{file,wasm,awake,mode}})=>{
 {
 const $=i=>document.getElementById(i),SIZE=109251576,NAMES=["ffboot.bin","marble_init.bin"];
 const STEPS=["Checking it’s X100VI 1.31","Unpacking the firmware","Drawing the 65:24 menus and badges","Building the camera image","Compressing it for the card","Comparing with the reference files"];
-let worker=null,ready=null,last=null;
+let worker=null,ready=null,last=null,reading=false;
 const saver=window.claude?.use?window.claude.use("downloads").catch(()=>null):null;
 
 const table=Uint32Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^n>>>1:n>>>1;return n});
@@ -163,12 +162,19 @@ const refuse=()=>{last=null;show("That isn’t the X100VI 1.31 update","Nothing 
 // A sentence saying what the finished card does.
 const does=()=>($("awake").checked?"The camera will stay awake":"The camera will follow its own AUTO POWER OFF time")+(+$("mode").value?" and start in "+$("mode").selectedOptions[0].text+".":" and use its own performance mode.");
 const step=n=>{$("bar").firstChild.style.width=[4,45,55,62,82,92][n]+"%";show(STEPS[n]+"…","This takes about 10 to 30 seconds. Nothing is uploaded.",{busy:true})};
-function run(file){
-  if(!file||worker)return;
+// Read here, as soon as the file is chosen: Safari can refuse to read it later or from the worker.
+async function open(file){
+  if(!file||worker||reading)return;
   ready=null;last=null;
   if(file.size!==SIZE)return refuse();
-  last=file;
-  step(0);
+  reading=true;step(0);
+  try{last=await file.arrayBuffer()}
+  catch(e){return show("The file couldn’t be read","Nothing was made. Try again in Google Chrome on a computer. Reason: "+(e&&e.message||e))}
+  finally{reading=false;$("pick").value=""}
+  run(last);
+}
+function run(bytes){
+  ready=null;step(0);
   const wasm=Uint8Array.from(atob($("wasm").textContent.trim()),c=>c.charCodeAt(0));
   const url=URL.createObjectURL(new Blob([$("job").textContent],{type:"text/javascript"}));
   worker=new Worker(url);
@@ -182,14 +188,14 @@ function run(file){
       show("Your card files are ready",does()+" The files match the reference files exactly. The zip is "+Math.round(ready.size/1e6)+" MB.",{done:true});$("save").focus();
     }
   };
-  worker.postMessage({file,wasm,awake:+$("awake").checked,mode:+$("mode").value});
+  worker.postMessage({bytes,wasm,awake:+$("awake").checked,mode:+$("mode").value});
 }
-$("pick").addEventListener("change",()=>{const f=$("pick").files[0];run(f);$("pick").value=""});
+$("pick").addEventListener("change",()=>open($("pick").files[0]));
 // Another choice needs other files, so build again from the same update.
-for(const n of["awake","mode"])$(n).addEventListener("change",()=>{if(last){const f=last;stop();run(f)}});
+for(const n of["awake","mode"])$(n).addEventListener("change",()=>{if(last){stop();run(last)}});
 $("save").addEventListener("click",async()=>{const why=await save("x100vi-65x24-card.zip",ready);$("more").textContent=why||"Handed to your browser to save. Open the zip and copy both files to the top level of the card."});
 $("source").addEventListener("click",async()=>{const e=new TextEncoder(),s=JSON.parse($("src").textContent);$("note").textContent=await save("65x24-card-maker-source.zip",zip(Object.entries(s).map(([n,t])=>[n,e.encode(t)])))});
-for(const n of["dragenter","dragover","dragleave","drop"])document.addEventListener(n,e=>{e.preventDefault();$("frame").classList.toggle("over",n==="dragenter"||n==="dragover");if(n==="drop")run(e.dataTransfer.files[0])});
+for(const n of["dragenter","dragover","dragleave","drop"])document.addEventListener(n,e=>{e.preventDefault();$("frame").classList.toggle("over",n==="dragenter"||n==="dragover");if(n==="drop")open(e.dataTransfer.files[0])});
 }
 </script>
 </body>
